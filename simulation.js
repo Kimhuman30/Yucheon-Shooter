@@ -2182,8 +2182,9 @@ if (spawnQueue > 0) {
       if (spawnTimer <= 0) {
         spawnEnemy();
         spawnQueue--;
-        const waveTotal = Math.max(1, (wave <= 5 ? (5 + wave * 3) : (12 + wave * 6)) * (selectedDiff.spawnMul || 1) * (doubleWave ? 1.75 : 1) * (isMulti ? (1 + (playerOrder.length - 1) * 0.65) : 1));
-        spawnTimer = clamp(22 / waveTotal, 0.05, 0.75);
+        const waveTotal = Math.max(1, (wave <= 5 ? (5 + wave * 3) : (12 + wave * 6)) * (selectedDiff.spawnMul || 1) * (isMulti ? (1 + (playerOrder.length - 1) * 0.65) : 1));
+        const curTotal = Math.max(waveTotal, spawnQueue + 1);
+        spawnTimer = clamp(22 / curTotal, 0.05, 0.75);
       }
     } else if (enemies.length === 0) onWaveClear();
     for (let i = pickups.length - 1; i >= 0; i--) {
