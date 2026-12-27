@@ -237,10 +237,10 @@
       blind: wave >= 7,
       deathBlast: wave >= 8
     };
-const teamScale = isMulti ? (1 + (playerOrder.length - 1) * 0.45) : 1;
-    const baseCount = wave <= 4 ? (8 + wave * 4) : (12 + wave * 6);
+const teamScale = isMulti ? (1 + (playerOrder.length - 1) * 0.65) : 1;
+    const baseCount = wave <= 5 ? (5 + wave * 3) : (12 + wave * 6);
     spawnQueue = Math.round(baseCount * (selectedDiff.spawnMul || 1) * (doubleWave ? 1.75 : 1) * teamScale);
-    spawnTimer = 0.15;
+    spawnTimer = wave <= 5 ? 0.35 : 0.25;
     if (wave % 3 === 0 || wave % 10 === 0) spawnBoss();
     const mutTags = [];
     if (activeMutations.deathBullets) mutTags.push('탄막유언');
@@ -266,26 +266,34 @@ function spawnEnemy(customPos = null, forceType = null) {
       y = WORLD_H / 2 + sin * t;
     }
     const roll = Math.random();
-    const isGolden = !forceType && !goldenSpawnedInWave && roll < 0.022;
-    if (isGolden) goldenSpawnedInWave = true;
+    let isGolden = false;
+    if (!forceType && !goldenSpawnedInWave) {
+      goldenSpawnedInWave = true;
+      isGolden = wave >= 2 && Math.random() < 0.15;
+    }
     const isBaseRusher = forceType === 'rusher' || (!forceType && !isGolden && wave >= 3 && roll >= 0.74 && roll < 0.85);
     const isRanged = !forceType && !isGolden && !isBaseRusher && roll < 0.26 && wave >= 2;
     const isElite = forceType === 'elite' || (!forceType && !isGolden && !isBaseRusher && !isRanged && roll < 0.38 && wave >= 3);
     const isFast = !forceType && !isGolden && !isBaseRusher && !isRanged && !isElite && roll < 0.58;
     const isTank = !forceType && !isGolden && !isBaseRusher && !isRanged && !isElite && !isFast && roll < 0.74 && wave >= 2;
-    const hpMul = isGolden ? 2.35 : isElite ? 2.8 : isTank ? 2.3 : isBaseRusher ? 1.35 : isRanged ? 0.9 : isFast ? 0.72 : 1.0;
-    const earlyHpScale = wave <= 3 ? (0.85 + wave * 0.05) : 1.0;
-    const earlyDmgScale = wave <= 3 ? (0.85 + wave * 0.05) : 1.0;
-    const waveScale = Math.pow(1.06, Math.max(0, wave - 1));
-    const teamHpMul = isMulti ? (1 + (playerOrder.length - 1) * 0.25) : 1.0;
-    const hp = Math.round((34 + wave * 24) * waveScale * hpMul * selectedDiff.hpMul * earlyHpScale * teamHpMul);
-    const baseSpd = isGolden ? 195 : isBaseRusher ? 150 : isFast ? 172 : isTank ? 80 : isElite ? 106 : 116;
+    const hpMul = isGolden ? 5.0 : isElite ? 2.8 : isTank ? 2.3 : isBaseRusher ? 1.35 : isRanged ? 0.9 : isFast ? 0.72 : 1.0;
+    // 초반 5웨이브까지 난이도 완화 보정 (6웨이브부터 1.0x 정상 적용)
+    const earlyHpScale = wave <= 5 ? (0.52 + wave * 0.08) : 1.0;
+    const earlyDmgScale = wave <= 5 ? (0.52 + wave * 0.08) : 1.0;
+    const earlySpdScale = wave <= 5 ? (0.82 + wave * 0.03) : 1.0;
+    const waveScale = Math.pow(1.07, Math.max(0, wave - 1));
+    const extraPlayers = isMulti ? Math.max(0, playerOrder.length - 1) : 0;
+    const teamHpMul = 1 + extraPlayers * 0.70;
+    const teamDmgMul = 1 + extraPlayers * 0.15;
+    const teamSpdMul = 1 + extraPlayers * 0.05;
+    const hp = Math.round((30 + wave * 22) * waveScale * hpMul * selectedDiff.hpMul * earlyHpScale * teamHpMul);
+    const baseSpd = isGolden ? 240 : isBaseRusher ? 136 : isFast ? 154 : isTank ? 72 : isElite ? 96 : 104;
     enemies.push({
       id: enemyIdSeq++, x, y, entered: !!customPos,
       r: isGolden ? 20 : isElite ? 23 : isTank ? 22 : isBaseRusher ? 17 : isRanged ? 16 : isFast ? 13 : 16,
       hp, maxHp: hp,
-      speed: (baseSpd + Math.min(115, wave * 4.2)) * (activeMutations.haste ? 1.2 : 1.0),
-      dmg: Math.round((10 + wave * 2.3) * (isGolden ? 0.8 : isElite ? 1.5 : isBaseRusher ? 1.35 : 1) * selectedDiff.dmgMul * earlyDmgScale),
+      speed: (baseSpd + Math.min(110, wave * 3.8)) * earlySpdScale * teamSpdMul * (activeMutations.haste ? 1.2 : 1.0),
+      dmg: Math.round((9 + wave * 2.1) * (isGolden ? 0.5 : isElite ? 1.5 : isBaseRusher ? 1.35 : 1) * selectedDiff.dmgMul * earlyDmgScale * teamDmgMul),
       color: isGolden ? '#facc15' : isElite ? '#7e22ce' : isBaseRusher ? '#dc2626' : isRanged ? '#0284c7' : isTank ? '#92400e' : isFast ? '#f59e0b' : '#b45309',
       emoji: isGolden ? '✨' : isElite ? '😈' : isBaseRusher ? '🏠' : isRanged ? '🍵' : isTank ? '👵' : isFast ? '💨' : '☕',
       slow: 0, slowAmt: 0.45, atkSpdSlow: 0, atkDown: 0, atkDownAmt: 0.3, vuln: 0, vulnAmt: 0.25,
@@ -293,12 +301,13 @@ function spawnEnemy(customPos = null, forceType = null) {
       poison: 0, poisonTick: 0, poisonDmg: 0, shock: 0, shockTick: 0, shockDmg: 0,
       coldStacks: 0, roasterStacks: 0, markedBae: 0, qrScanned: false,
       exposureJegal: 0, exposureHwang: 0, orbitalHits: 0,
-      ranged: isRanged, shootCd: isRanged ? rand(1.9, 2.7) : 0, telegraph: 0, aimAng: 0,
+      ranged: isRanged, shootCd: isRanged ? rand(1.8, 2.5) : 0, telegraph: 0, aimAng: 0,
       elite: isElite, boss: false, golden: isGolden, baseRusher: isBaseRusher,
-      bean: isGolden ? (210 + wave * 42) : isElite ? 14 : isBaseRusher ? 9 : isTank ? 8 : isRanged ? 6 : 4,
+      fleeTimer: isGolden ? 10.0 : 0, fleeing: false,
+      bean: isGolden ? (280 + wave * 55) : isElite ? 14 : isBaseRusher ? 9 : isTank ? 8 : isRanged ? 6 : 4,
       hitFlash: 0, dead: false
     });
-    if (isGolden) addText(x, y - 24, '✨ 황금 루왁할매 출현! (웨이브 1명)', '#fde047', 16);
+    if (isGolden) addText(x, y - 24, '✨ 황금 루왁할매 출현! (10초 후 도주)', '#fde047', 16);
   }
 
   /* 보스 3종(왕루왁할매 · 다크로스트 거대할매 · 아포가토 빙결할매) */
@@ -446,7 +455,7 @@ function spawnEnemy(customPos = null, forceType = null) {
       const dDmg = Math.round(e.dmg * 0.45);
       for (let k = 0; k < 4; k++) {
         const a = (Math.PI / 2) * k + Math.PI / 4;
-        eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, r: 5.5, dmg: dDmg, baseDmg: Math.round(dDmg * 0.6), traveled: 0, maxDist: 230, color: '#fb923c', blind: activeMutations.blind });
+        eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, r: 5.5, dmg: dDmg, baseDmg: Math.round(dDmg * 0.6), traveled: 0, maxDist: 1800, color: '#fb923c', blind: activeMutations.blind });
       }
     }
     // 웨이브 돌연변이 8+: 잔류 폭발 예고 장판
@@ -1598,16 +1607,18 @@ if (dm.type === 'bae_truck') {
       }
     }
 
-    if (p.char.id === 'kimi') {
+if (p.char.id === 'kimi') {
       if (hasKimiPart('diffuser', p)) enemies.forEach(e => { if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 115 + e.r) { const pa = Math.atan2(p.y - e.y, p.x - e.x); e.x += Math.cos(pa) * (e.boss ? 22 : 72) * dt; e.y += Math.sin(pa) * (e.boss ? 22 : 72) * dt; } });
-      const bumpR = p.r + (p.overdriveTimer > 0 && p.transcended ? 28 : 10) + (hasKimiPart('drs_wing', p) ? 16 : 0);
+      const bumpR = p.r + (p.overdriveTimer > 0 && p.transcended ? 42 : 26) + (hasKimiPart('drs_wing', p) ? 16 : 0);
       const wingMul = (hasKimiPart('front_wing', p) ? 1.4 : 1.0) * (hasKimiPart('v12_engine', p) ? 1.35 : 1.0);
-      const bumpInterval = hasKimiPart('active_susp', p) ? 0.16 : 0.25;
+      const earlyBumpMul = wave <= 5 ? 1.35 : 1.0;
+      const bumpInterval = hasKimiPart('active_susp', p) ? 0.13 : 0.20;
       enemies.forEach(e => {
         if (!e.dead && gameTime - (p.kimiBumpCd.get(e.id) || 0) >= bumpInterval && dist(p.x, p.y, e.x, e.y) <= bumpR + e.r) {
           p.kimiBumpCd.set(e.id, gameTime);
-          const { dmg, crit } = calcDamage(p, 1.35 * wingMul * (getEffectiveSpeed(p) / 260));
-          pushEnemy(e, Math.atan2(e.y - p.y, e.x - p.x), hasKimiPart('active_susp', p) ? 32 : 45);
+          const { dmg, crit } = calcDamage(p, 2.2 * earlyBumpMul * wingMul * (getEffectiveSpeed(p) / 260));
+          pushEnemy(e, Math.atan2(e.y - p.y, e.x - p.x), hasKimiPart('active_susp', p) ? 52 : 70);
+          if (!e.boss) e.stun = Math.max(e.stun || 0, 0.25);
           damageEnemy(e, dmg, crit, { slow: hasKimiPart('brake_duct', p) ? 2.0 : 0, slowAmt: 0.35, burn: hasKimiPart('flame_sidepod', p) ? 2.5 : 0, ownerId: p.id });
         }
       });
@@ -2022,7 +2033,7 @@ for (let i = flames.length - 1; i >= 0; i--) { const f = flames[i]; f.life -= dt
       if (remove) bullets.splice(i, 1);
     }
 
-    // 적 탄환 업데이트
+// 적 탄환 업데이트
     for (let i = eBullets.length - 1; i >= 0; i--) {
       const eb = eBullets[i], dx = eb.vx * dt, dy = eb.vy * dt;
       eb.x += dx; eb.y += dy; eb.traveled = (eb.traveled || 0) + Math.hypot(dx, dy);
@@ -2033,6 +2044,7 @@ for (let i = flames.length - 1; i >= 0; i--) { const f = flames[i]; f.life -= dt
         if (dist(eb.x, eb.y, p.x, p.y) <= eb.r + p.r) { hurtPlayer(p, eb.dmg, { blind: !!eb.blind }); hitAny = true; break; }
       }
       if (blocked || hitAny) { eBullets.splice(i, 1); continue; }
+      if (eb.fromDeath && dist(eb.x, eb.y, base.x, base.y) <= eb.r + base.r + 10) { eBullets.splice(i, 1); continue; }
       if (dist(eb.x, eb.y, base.x, base.y) <= eb.r + base.r) { hurtBase(eb.baseDmg !== undefined ? eb.baseDmg : eb.dmg); eBullets.splice(i, 1); continue; }
       if ((eb.maxDist && eb.traveled >= eb.maxDist) || eb.x < -80 || eb.x > WORLD_W + 80 || eb.y < -80 || eb.y > WORLD_H + 80) eBullets.splice(i, 1);
     }

@@ -57,9 +57,9 @@
   ];
 
 const DIFFS = [
-    { id: 'normal', name: '보통', cls: '', hpMul: 1.0, dmgMul: 1.0, spawnMul: 1.0, beanMul: 1.0, desc: '적 수 1.0x · 대미지 1.0x' },
-    { id: 'hard',   name: '어려움', cls: 'hard', hpMul: 1.65, dmgMul: 1.6, spawnMul: 1.45, beanMul: 1.0, desc: '적 수 1.45x · 대미지 1.6x' },
-    { id: 'hell',   name: '지옥', cls: 'hell', hpMul: 2.5, dmgMul: 2.4, spawnMul: 1.95, beanMul: 1.0, desc: '적 수 1.95x · 대미지 2.4x' }
+    { id: 'normal', name: '보통', cls: '', hpMul: 1.35, dmgMul: 1.25, spawnMul: 1.25, beanMul: 1.0, desc: '적 수 1.25x · 대미지 1.25x' },
+    { id: 'hard',   name: '어려움', cls: 'hard', hpMul: 2.2, dmgMul: 1.9, spawnMul: 1.75, beanMul: 1.0, desc: '적 수 1.75x · 대미지 1.9x' },
+    { id: 'hell',   name: '지옥', cls: 'hell', hpMul: 3.4, dmgMul: 2.8, spawnMul: 2.4, beanMul: 1.0, desc: '적 수 2.4x · 대미지 2.8x' }
   ];
 
   const BOSS_TYPES = [
