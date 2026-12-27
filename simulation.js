@@ -782,7 +782,7 @@ function spawnEnemy(customPos = null, forceType = null) {
         emitSfx('shotgun', p.id);
         addMuzzleFlash(p.x + Math.cos(ang) * 20, p.y + Math.sin(ang) * 20, ang, 38, '#f472b6', 0.7, p.id);
         if (p.id === myId) addCasing(p.x, p.y, ang);
-        for (let i = 0; i < 9; i++) spawnPlayerBullet(p, ang + (i - 4) * 0.09 + rand(-0.04, 0.04), 780, Math.round(dmg * 0.75), crit, w, { homing: 0.08, pierce: 3, color: '#f472b6' });
+        for (let i = 0; i < 20; i++) spawnPlayerBullet(p, ang + (i - 4) * 0.05 + rand(-0.02, 0.02), 780, Math.round(dmg * 0.60), crit, w, { homing: 0.08, pierce: 3, color: '#f472b6' });
         return;
       }
       if (p.char.id === 'robo') {
@@ -908,6 +908,7 @@ function spawnEnemy(customPos = null, forceType = null) {
     if (w.id === 'grinder_shotgun' && evo) count += 4;
     if (w.id === 'yc_gatling' && evo) count += 2;
     let spread = (w.spread || 0.1) + spreadBonus + (w.id === 'steam_blaster' && evo ? 0.28 : 0);
+    if (p.char.id === 'suhee' && w.id === 'base') spread *= 0.5;
     const pierce = (w.pierce || 0) + (w.id === 'yame_dual' && evo ? 1 : 0);
     const extraBurn = (w.id === 'steam_blaster' && evo) ? 2.8 : 0;
     const extraSlow = ((w.id === 'grinder_shotgun' || w.id === 'steam_blaster') && evo) ? 1.8 : 0;
@@ -973,17 +974,18 @@ function spawnEnemy(customPos = null, forceType = null) {
         damageEnemy(e, dmg, crit, { stun: (p.aw1 || p.transcended) ? 1.0 : 0, markedBae: true, fromSkill: true, ownerId: p.id });
       });
       emitSfx('melee', p.id); addText(p.x, p.y - 32, `🪝 땡기고! (${targets.length})`, '#38bdf8', 18, p.id);
-    } else if (c.id === 'moon') {
-      const r = (520 + (lv - 1) * 85) * rng, cap = 10 + (lv - 1) * 4;
-      const { dmg, crit } = calcDamage(p, 2.0 * (1 + (lv - 1) * 0.25) * pwr);
+} else if (c.id === 'moon') {
+      const r = (600 + (lv - 1) * 100) * rng, cap = 10 + (lv - 1) * 4;
+      const { dmg, crit } = calcDamage(p, 3.0 * (1 + (lv - 1) * 0.25) * pwr);
       const targets = enemies.filter(e => !e.dead && dist(p.x, p.y, e.x, e.y) <= r).slice(0, cap);
       targets.forEach(e => {
         qrLines.push({ x: e.x, y: e.y, life: 0.46, maxLife: 0.46, color: '#38bdf8', type: 'qr', ownerId: p.id });
         if (isMulti) netQueueFx({ k: 'qr', x: Math.round(e.x), y: Math.round(e.y), c: '#38bdf8', o: p.id });
         damageEnemy(e, dmg, crit, { qrScan: true, fromSkill: true, ownerId: p.id });
         if (p.aw1) {
-          addShockwave(e.x, e.y, 70 * rng, '#f472b6', 0.28, 6, p.id);
-          enemies.forEach(o => { if (!o.dead && o !== e && dist(e.x, e.y, o.x, o.y) <= 70 * rng + o.r) damageEnemy(o, Math.round(dmg * 0.5), false, { color: '#f472b6', ownerId: p.id }); });
+          const exR = 120 * rng;
+          addShockwave(e.x, e.y, exR, '#f472b6', 0.28, 6, p.id);
+          enemies.forEach(o => { if (!o.dead && o !== e && dist(e.x, e.y, o.x, o.y) <= exR + o.r) damageEnemy(o, Math.round(dmg * 0.5), false, { color: '#f472b6', ownerId: p.id }); });
         }
         if (p.transcended) spawnPlayerBullet(p, Math.atan2(e.y - p.y, e.x - p.x), 540, Math.round(dmg * 0.9), true, null, { homing: 0.14, emoji: '📱', color: '#38bdf8', fromSkill: true });
       });
@@ -1256,7 +1258,7 @@ function spawnEnemy(customPos = null, forceType = null) {
     } else if (c.id === 'moon') {
       emitSfx('qr', p.id);
       if (p.id === myId) { triggerScreenFlash('#38bdf8', 0.22); triggerScreenShake(7, 0.22); }
-      const baseDmg = calcDamage(p, 3.2 * (1 + (lv - 1) * 0.35) * pwr).dmg;
+      const baseDmg = calcDamage(p, 3.6 * (1 + (lv - 1) * 0.35) * pwr).dmg;
       enemies.forEach(e => {
         if (e.dead) return;
         qrLines.push({ x: e.x, y: e.y, life: 0.56, maxLife: 0.56, color: '#fde047', type: 'qr', ownerId: p.id });
