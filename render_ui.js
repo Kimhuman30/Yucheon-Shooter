@@ -910,7 +910,29 @@ function renderStatsSummary(targetId) {
       });
     } else if (shopTab === 'character') {
       const c = p.char, traitCost = 140;
-      makeCard(`trait ${p.traitOwned ? 'maxed' : ''}`, `🌟 고유 특성: ${c.traitName}`, p.traitOwned ? '활성화됨' : `${traitCost}☕`, c.traitDesc, p.traitOwned ? `<div class="item-sub" style="color:#6ee7b7;">✅ 초월 조건 달성</div>` : `<div class="item-sub">초월 해금 필수 항목</div>`, p.traitOwned ? '활성화 완료' : `특성 해금 (${traitCost}☕)`, p.traitOwned ? 'btn-green' : 'btn-blue', p.traitOwned || p.beans < traitCost, () => sendOrExecRpc('buy_trait'));
+let traitEffectHtml = '';
+      if (p.char.id === 'yucheon') {
+        const atkBonus = (getEffectiveAttackRate(p) * 4.5).toFixed(1);
+        traitEffectHtml = `<div class="item-sub" style="color:#fde047;">🔥 ${p.traitOwned ? '현재 효과' : '구매 시 효과'}: 공격력 +${atkBonus}%</div>`;
+      } else if (p.char.id === 'kimi') {
+        const spd = getEffectiveSpeed(p);
+        const cdBonus = Math.round((1 - clamp(1 - Math.max(0, (spd - 220) / 1000), 0.55, 1)) * 100);
+        const dmgBonus = Math.round((spd / 520) * 100);
+        traitEffectHtml = `<div class="item-sub" style="color:#fde047;">🏎️ ${p.traitOwned ? '현재 효과' : '구매 시 효과'}: 쿨감 -${cdBonus}% · 스킬피해 +${dmgBonus}%</div>`;
+      } else if (p.char.id === 'an') {
+        const dmgBonus = Math.round((p.maxHp / 420) * 100);
+        const rangeBonus = Math.round(Math.min(0.9, p.maxHp / 600) * 100);
+        traitEffectHtml = `<div class="item-sub" style="color:#fde047;">💡 ${p.traitOwned ? '현재 효과' : '구매 시 효과'}: 스킬피해 +${dmgBonus}% · 범위 +${rangeBonus}%</div>`;
+      } else if (p.char.id === 'duo') {
+        const kRange = Math.round(Math.min(1.1, getEffectiveDamageBase(p) / 130) * 100);
+        const hRange = Math.round(Math.min(1.0, p.maxHp / 450) * 100);
+        traitEffectHtml = `<div class="item-sub" style="color:#fde047;">👨‍🏫 ${p.traitOwned ? '현재 효과' : '구매 시 효과'}: 김기원 사거리 +${kRange}% · 황영만 범위 +${hRange}%</div>`;
+      } else if (p.char.id === 'suhee') {
+        const basePoison = Math.round(getEffectiveCritDmg(p) * 6);
+        traitEffectHtml = `<div class="item-sub" style="color:#fde047;">🏹 ${p.traitOwned ? '현재 효과' : '구매 시 효과'}: 독 기본 ${basePoison} + 적 최대HP 4.5%(보스 1.2%)</div>`;
+      }
+      const traitSubHtml = traitEffectHtml + (p.traitOwned ? `<div class="item-sub" style="color:#6ee7b7;">✅ 초월 조건 달성</div>` : `<div class="item-sub">초월 해금 필수 항목</div>`);
+      makeCard(`trait ${p.traitOwned ? 'maxed' : ''}`, `🌟 고유 특성: ${c.traitName}`, p.traitOwned ? '활성화됨' : `${traitCost}☕`, c.traitDesc, traitSubHtml, p.traitOwned ? '활성화 완료' : `특성 해금 (${traitCost}☕)`, p.traitOwned ? 'btn-green' : 'btn-blue', p.traitOwned || p.beans < traitCost, () => sendOrExecRpc('buy_trait'));
       const skList = [
         { k: 's1Lv', name: `1스킬: ${c.skillName}`, ico: c.skillIco, desc: c.skillDesc, awKey: 'aw1', awDesc: c.aw1Desc },
         { k: 's2Lv', name: `2스킬: ${c.skill2Name}`, ico: c.skill2Ico, desc: c.skill2Desc, awKey: 'aw2', awDesc: c.aw2Desc },
