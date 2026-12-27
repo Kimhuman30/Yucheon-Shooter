@@ -2177,11 +2177,15 @@ for (let i = flames.length - 1; i >= 0; i--) { const f = flames[i]; f.life -= dt
       if (dBase <= e.r + base.r && baseHitCd <= 0) { baseHitCd = 0.6; hurtBase(e.dmg * dmgMul); }
     }
 
-    if (spawnQueue > 0) {
+if (spawnQueue > 0) {
       spawnTimer -= dt;
-      if (spawnTimer <= 0) { spawnEnemy(); spawnQueue--; spawnTimer = Math.max(0.12, ((wave <= 3 ? 1.0 : 0.78) - wave * 0.025) / (selectedDiff.spawnMul || 1)); }
+      if (spawnTimer <= 0) {
+        spawnEnemy();
+        spawnQueue--;
+        const waveTotal = Math.max(1, (wave <= 5 ? (5 + wave * 3) : (12 + wave * 6)) * (selectedDiff.spawnMul || 1) * (doubleWave ? 1.75 : 1) * (isMulti ? (1 + (playerOrder.length - 1) * 0.65) : 1));
+        spawnTimer = clamp(22 / waveTotal, 0.05, 0.75);
+      }
     } else if (enemies.length === 0) onWaveClear();
-
     for (let i = pickups.length - 1; i >= 0; i--) {
       const pk = pickups[i]; pk.life -= dt; if (pk.life <= 0) { pickups.splice(i, 1); continue; }
       const nearP = nearestAlivePlayer(pk.x, pk.y);
