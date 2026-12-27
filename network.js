@@ -1,4 +1,31 @@
  // [2] NETWORK (PeerJS Host/Client)
+const PEER_ICE_CONFIG = {
+  iceServers: [
+    {
+      urls: "stun:stun.relay.metered.ca:80"
+    },
+    {
+      urls: "turn:seoul.relay.metered.ca:80",
+      username: "02cd9a438ab5ed95ea6c8a8f",
+      credential: "n92xqtzrKNj8jLHZ"
+    },
+    {
+      urls: "turn:seoul.relay.metered.ca:80?transport=tcp",
+      username: "02cd9a438ab5ed95ea6c8a8f",
+      credential: "n92xqtzrKNj8jLHZ"
+    },
+    {
+      urls: "turn:seoul.relay.metered.ca:443",
+      username: "02cd9a438ab5ed95ea6c8a8f",
+      credential: "n92xqtzrKNj8jLHZ"
+    },
+    {
+      urls: "turns:seoul.relay.metered.ca:443?transport=tcp",
+      username: "02cd9a438ab5ed95ea6c8a8f",
+      credential: "n92xqtzrKNj8jLHZ"
+    }
+  ]
+};
   const net = {
     peer: null,
     roomCode: '',
@@ -88,7 +115,10 @@
     isMulti = true; isHost = true; myId = LOCAL_DEFAULT_ID;
     setMultiStatus('방 생성 중...', '#fde047');
     try {
-      net.peer = new Peer('yucheon-coop-' + code);
+ net.peer = new Peer('yucheon-coop-' + code, {
+      config: PEER_ICE_CONFIG,
+      debug: 2
+    });
     } catch (e) {
       setMultiStatus('PeerJS 초기화 실패: ' + e.message, '#f87171');
       cleanupPeer(); return;
@@ -142,7 +172,10 @@
     isMulti = true; isHost = false;
     setMultiStatus(`방 [${code}]에 연결 중...`, '#fde047');
     try {
-      net.peer = new Peer();
+      net.peer = new Peer({
+  config: PEER_ICE_CONFIG,
+  debug: 2
+});
     } catch (e) {
       setMultiStatus('PeerJS 초기화 실패: ' + e.message, '#f87171');
       cleanupPeer(); return;
