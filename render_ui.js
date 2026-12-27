@@ -779,7 +779,7 @@ playerOrder.forEach(pid => {
     rBtn.textContent = me.ready ? '⏳ 준비 취소' : '✅ 준비 완료';
     rBtn.className = `btn ${me.ready ? 'btn-red' : 'btn-green'}`;
   }
-  function renderStatsSummary(targetId) {
+function renderStatsSummary(targetId) {
     const el = document.getElementById(targetId);
     const p = getMe(); if (!el || !p || !base) return;
     const stats = [
@@ -795,6 +795,34 @@ playerOrder.forEach(pid => {
       `👟 이속: <b>${Math.round(getEffectiveSpeed(p))}</b>`,
       `☕ 원두: <b>${getBeanMul(p).toFixed(2)}x</b>`
     ];
+
+    if (p.traitOwned) {
+      if (p.char.id === 'yucheon') {
+        const atkBonus = (getEffectiveAttackRate(p) * 4.5).toFixed(1);
+        stats.push(`🔥 개야매 사수: <b>공격력 +${atkBonus}%</b>`);
+      } else if (p.char.id === 'kimi') {
+        const spd = getEffectiveSpeed(p);
+        const cdBonus = Math.round((1 - clamp(1 - Math.max(0, (spd - 220) / 1000), 0.55, 1)) * 100);
+        const dmgBonus = Math.round((spd / 520) * 100);
+        stats.push(`🏎️ 패스티스트 랩: <b>쿨감 -${cdBonus}% · 스킬피해 +${dmgBonus}%</b>`);
+      } else if (p.char.id === 'an') {
+        const dmgBonus = Math.round((p.maxHp / 420) * 100);
+        const rangeBonus = Math.round(Math.min(0.9, p.maxHp / 600) * 100);
+        stats.push(`💡 조명 전력 공급: <b>스킬피해 +${dmgBonus}% · 범위 +${rangeBonus}%</b>`);
+      } else if (p.char.id === 'duo') {
+        if (p.duoForm === 0) {
+          const rangeBonus = Math.round(Math.min(1.1, getEffectiveDamageBase(p) / 130) * 100);
+          stats.push(`👨‍🏫 레전드 교수진(김기원): <b>사거리 +${rangeBonus}%</b>`);
+        } else {
+          const rangeBonus = Math.round(Math.min(1.0, p.maxHp / 450) * 100);
+          stats.push(`👨‍🏫 레전드 교수진(황영만): <b>범위 +${rangeBonus}%</b>`);
+        }
+      } else if (p.char.id === 'suhee') {
+        const basePoison = Math.round(getEffectiveCritDmg(p) * 6);
+        stats.push(`🏹 표독한 사냥꾼: <b>독 기본 ${basePoison} + 적 최대HP 4.5%(보스 1.2%)</b>`);
+      }
+    }
+
     el.innerHTML = targetId === 'shop-stats-summary' ? stats.map(s => `<span>${s}</span>`).join(' · ') : stats.map(s => `<div>${s}</div>`).join('');
   }
   function sendOrExecRpc(op, payload = {}) {
