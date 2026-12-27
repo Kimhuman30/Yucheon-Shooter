@@ -823,15 +823,22 @@
     </div>
   `).join('');
 
-  // 현재 로비/시작/캐릭터 선택 화면인지 판별
-  function isInLobby() {
+// 전투 중이거나 상점 화면일 때만 compact(작은 버전 숫자)로 전환
+  function isInGame() {
     if (typeof window.state === 'string') {
-      return window.state === 'menu' || window.state === 'lobby' || window.state === 'title' || window.state === 'select' || window.state === 'char';
+      return window.state === 'play' || window.state === 'shop' || window.state === 'playing';
     }
-    const lobbyEls = document.querySelectorAll('#start-screen, #lobby-screen, #char-screen, #title-screen, #menu-screen');
-    for (const el of lobbyEls) {
+    const shopEls = document.querySelectorAll('#shop-screen, #shop-overlay, #shop-stats-summary');
+    for (const el of shopEls) {
       const cs = window.getComputedStyle(el);
       if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetWidth > 0 && el.offsetHeight > 0) {
+        return true;
+      }
+    }
+    const hud = document.getElementById('hud') || document.getElementById('top-hud');
+    if (hud) {
+      const cs = window.getComputedStyle(hud);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && hud.offsetWidth > 0 && hud.offsetHeight > 0) {
         return true;
       }
     }
@@ -840,7 +847,7 @@
 
   let prevCompact = null;
   function syncBadgeMode() {
-    const compact = !isInLobby();
+    const compact = isInGame();
     if (compact !== prevCompact) {
       prevCompact = compact;
       badge.classList.toggle('compact', compact);
