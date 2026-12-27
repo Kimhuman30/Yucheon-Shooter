@@ -994,8 +994,8 @@ function spawnEnemy(customPos = null, forceType = null) {
       grenades.push({ ownerId: p.id, x: tx, y: ty, lureR: (150 + (lv - 1) * 28) * rng, boomR: (130 + (lv - 1) * 24) * rng, dmg: calcDamage(p, 2.8 * (1 + (lv - 1) * 0.3) * pwr).dmg, life: 1.5, maxLife: 1.5, aw1: p.aw1, tr: p.transcended });
       addText(tx, ty - 28, '💡 조명 수류탄!', '#fef08a', 17, p.id);
     } else if (c.id === 'robo') {
-      const baseAng = getAimAngle(p), beamW = (16 + (lv - 1) * 5) * Math.min(1.8, 0.8 + rng * 0.2);
-      const { dmg, crit } = calcDamage(p, 2.8 * (1 + (lv - 1) * 0.32) * pwr);
+      const baseAng = getAimAngle(p), beamW = (25 + (lv - 1) * 5) * Math.min(1.8, 0.8 + rng * 0.2);
+      const { dmg, crit } = calcDamage(p, 3.4 * (1 + (lv - 1) * 0.32) * pwr);
       const angs = p.aw1 ? [baseAng - 0.18, baseAng, baseAng + 0.18] : [baseAng];
       angs.forEach(ang => {
         const segs = buildBouncingSegments(p.x, p.y, ang, p.transcended ? 5 : 0);
@@ -1049,8 +1049,8 @@ function spawnEnemy(customPos = null, forceType = null) {
       }
     } else if (c.id === 'suhee') {
       const fireShotgun = (targetAng, homing) => {
-        const cnt = 5 + (lv - 1) * 2;
-        const { dmg, crit } = calcDamage(p, 1.65 * (1 + (lv - 1) * 0.16) * pwr);
+        const cnt = 7 + (lv - 1) * 2;
+        const { dmg, crit } = calcDamage(p, 1.8 * (1 + (lv - 1) * 0.18) * pwr);
         addMuzzleFlash(p.x + Math.cos(targetAng) * 22, p.y + Math.sin(targetAng) * 22, targetAng, 44, homing ? '#f472b6' : '#fb923c', 0.72, p.id);
         if (p.id === myId) addCasing(p.x, p.y, targetAng);
         emitSfx('shotgun', p.id);
@@ -1104,8 +1104,8 @@ function spawnEnemy(customPos = null, forceType = null) {
       p.invul = Math.max(p.invul, p.aw2 ? 1.45 : 0.48);
       addText(p.x, p.y - 32, '🦘 서남권 점프!', '#fef08a', 18, p.id);
     } else if (c.id === 'robo') {
-      const r = (175 + (lv - 1) * 28) * rng, stunDur = 1.0 + (lv - 1) * 0.25;
-      const { dmg, crit } = calcDamage(p, 2.4 * (1 + (lv - 1) * 0.25) * pwr);
+      const r = (200 + (lv - 1) * 35) * rng, stunDur = 1.0 + (lv - 1) * 0.25;
+      const { dmg, crit } = calcDamage(p, 2.8 * (1 + (lv - 1) * 0.25) * pwr);
       addShockwave(p.x, p.y, r, '#38bdf8', 0.42, 12, p.id);
       addBurst(p.x, p.y, '#67e8f9', 26, 230, p.id);
       if (p.id === myId) triggerScreenShake(6, 0.16);
@@ -1160,7 +1160,7 @@ function spawnEnemy(customPos = null, forceType = null) {
     } else if (c.id === 'suhee') {
       const st = strongestEnemy();
       const tx = st ? st.x : p.x + Math.cos(getAimAngle(p)) * 160, ty = st ? st.y : p.y + Math.sin(getAimAngle(p)) * 160;
-      const r = (135 + (lv - 1) * 28) * rng, { dmg } = calcDamage(p, 3.2 * (1 + (lv - 1) * 0.32) * pwr);
+      const r = (150 + (lv - 1) * 30) * rng, { dmg } = calcDamage(p, 3.2 * (1 + (lv - 1) * 0.32) * pwr);
       explodeSuheeTrap(p, tx, ty, r, dmg, st);
       if (p.transcended) {
         traps.push({ ownerId: p.id, x: p.x, y: p.y, r, dmg, aw2: p.aw2 });
@@ -1275,7 +1275,7 @@ function spawnEnemy(customPos = null, forceType = null) {
       addText(p.x, p.y - 40, '🎄 조명나무 대폭발!', '#fde047', 22, p.id); emitSfx('buy', p.id);
     } else if (c.id === 'robo') {
       const startAng = getAimAngle(p);
-      p.orbitalLaser = { ang: startAng, rotated: 0, rotSpeed: 4.8, count: p.transcended ? 4 : (p.awUlt ? 2 : 1), w: (28 + (lv - 1) * 5) * Math.min(1.6, 0.8 + rng * 0.2), tick: 0, dmgMul: 4.8 * (1 + (lv - 1) * 0.36) * pwr };
+      p.orbitalLaser = { ang: startAng, rotated: 0, rotSpeed: 5.0, count: p.transcended ? 4 : (p.awUlt ? 2 : 1), w: (30 + (lv - 1) * 6) * Math.min(1.6, 0.8 + rng * 0.2), tick: 0, dmgMul: 6 * (1 + (lv - 1) * 0.45) * pwr };
       if (p.id === myId) { triggerScreenFlash('#38bdf8', 0.16); triggerScreenShake(6, 0.22); }
       addText(p.x, p.y - 38, '🌐 오비탈 기가 레이저!', '#38bdf8', 22, p.id); emitSfx('boom', p.id);
     } else if (c.id === 'kimi') {
@@ -1297,16 +1297,16 @@ function spawnEnemy(customPos = null, forceType = null) {
     } else if (c.id === 'suhee') {
       const t = strongestEnemy(), ang = t ? Math.atan2(t.y - p.y, t.x - p.x) : getAimAngle(p);
       const segs = buildBouncingSegments(p.x, p.y, ang, p.awUlt ? 2 : 0);
-      const beamW = (24 + (lv - 1) * 4) * Math.min(1.6, 0.8 + rng * 0.2);
+      const beamW = (20 + (lv - 1) * 6) * Math.min(1.6, 0.8 + rng * 0.2);
       emitBeam(p, segs, beamW, 0.52, '#f472b6', 'sniper');
       addMuzzleFlash(p.x + Math.cos(ang) * 20, p.y + Math.sin(ang) * 20, ang, 46, '#f472b6', 0.5, p.id);
       if (p.id === myId) { triggerScreenFlash('#f472b6', 0.2); triggerScreenShake(8, 0.24); }
-      const { dmg, crit } = calcDamage(p, 5.8 * (1 + (lv - 1) * 0.4) * pwr, !!p.transcended, p.transcended ? 1.0 : 0);
+      const { dmg, crit } = calcDamage(p, 6 * (1 + (lv - 1) * 0.5) * pwr, !!p.transcended, p.transcended ? 1.0 : 0);
       const hitSet = new Set();
       segs.forEach(sg => enemies.forEach(e => {
         if (!e.dead && !hitSet.has(e.id) && distToSeg(e.x, e.y, sg.x1, sg.y1, sg.x2, sg.y2) < beamW * 0.8 + e.r) {
           hitSet.add(e.id);
-          damageEnemy(e, dmg, crit, { fromSkill: true, doubleBean: !!p.transcended, bossMul: 1.5, ownerId: p.id });
+          damageEnemy(e, dmg, crit, { fromSkill: true, doubleBean: !!p.transcended, bossMul: 1.7, ownerId: p.id });
           if (p.awUlt) {
             const er = 95 * rng; addShockwave(e.x, e.y, er, '#f472b6', 0.35, 9, p.id);
             enemies.forEach(o => { if (!o.dead && o !== e && dist(e.x, e.y, o.x, o.y) <= er + o.r) damageEnemy(o, Math.round(dmg * 0.5), false, { color: '#fb7185', ownerId: p.id }); });

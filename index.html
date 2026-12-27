@@ -762,6 +762,16 @@
     color: #e2e8f0;
   }
   .patch-entry li { margin-bottom: 3px; }
+.patch-sub-list {
+    margin: 4px 0 6px 0;
+    padding-left: 16px;
+    list-style: circle;
+    color: #cbd5e1;
+    font-size: 12px;
+  }
+  .patch-sub-list li {
+    margin-bottom: 2px;
+  }
 </style>
 
 <button id="patch-badge" type="button"></button>
@@ -777,25 +787,8 @@
 </div>
 
 <script>
+<script>
 (() => {
-  // ▼ 앞으로 업데이트할 때마다 여기 버전과 PATCH_NOTES 맨 위 항목만 추가하면 됩니다!
-  const GAME_VERSION = '1.0.0';
-  const PATCH_NOTES = [
-    {
-      version: '1.0.0',
-      date: '2026-12-27',
-      title: '패치노트 시스템 도입 및 밸런스 · UI · 모바일 개선',
-      items: [
-        '버전 표시 배지 및 패치노트 팝업 추가 (v1.0.0 기준)',
-        '캐릭터 고유 특성(최유천·키미·안인술·한호전 듀오·박수희) 실시간 증가량 표시 추가 (상점 스탯 요약 바 / 특성 카드 / 일시정지 창)',
-        '최유천 특성 계산과 실제 연사 속도 제한 분리 (실제 발사 최대 초당 25회 유지, 특성 계산용 공속 수치는 무제한)',
-        '키미 유처넬리 충돌 판정 확대, 초반 피해 상향, 넉백 강화 및 일반/엘리트 적 기절(0.25초) 추가',
-        '웨이브 총 스폰 적 수에 비례해 스폰 속도가 빨라지도록 개선',
-        '모바일 가상 패드 추가 및 Z플립 등 소형 가로 화면 자동 최적화 (전투 중에만 표시)'
-      ]
-    }
-  ];
-
   const STORAGE_KEY = 'yucheon_shooter_seen_ver';
   const badge = document.getElementById('patch-badge');
   const modal = document.getElementById('patch-modal');
@@ -804,25 +797,145 @@
   const listEl = document.getElementById('patch-list');
   if (!badge || !modal || !closeBtn || !listEl) return;
 
-  titleEl.textContent = `📋 유천 슈터 패치노트 (현재 v${GAME_VERSION})`;
+  let currentVersion = '1.0.0';
 
-  try {
-    if (localStorage.getItem(STORAGE_KEY) !== GAME_VERSION) {
-      badge.classList.add('is-new');
-    }
-  } catch (e) {}
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/-&gt;/g, '→');
 
-  listEl.innerHTML = PATCH_NOTES.map((p) => `
-    <div class="patch-entry">
-      <div class="patch-ver-row">
-        <span class="patch-ver">v${p.version}</span>
-        <span class="patch-date">${p.date}</span>
+function parsePatchNotes(text) {
+    const entries = [];
+    let cur = null;
+    text.split(/\r?\n/).forEach(raw => {
+      if (!raw.trim()) return;
+      const trimmed = raw.trim();
+
+      if (trimmed.startsWith('===')) {
+        const parts = trimmed.replace(/^===+/, '').split('|').map(s => s.trim());
+        cur = {
+          version: parts[0] || '1.0.0',
+          date: parts[1] || '',
+          title: parts[2] || '',
+          items: []
+        };
+        entries.push(cur);
+      } else if (cur && (/^\s{2,}[-•]\s*/.test(raw) || /^\t+[-•]\s*/.test(raw) || trimmed.startsWith('--'))) {
+        // 하위 소주제 (들여쓰기된 - 또는 --)
+        const subText = trimmed.replace(/^(--|[-•])\s*/, '');
+        if (!cur.items.length) {
+          cur.items.push({ text: '', subs: [] });
+        }
+        cur.items[cur.items.length - 1].subs.push(subText);
+      } else if (cur && (trimmed.startsWith('-') || trimmed.startsWith('•'))) {
+        // 상위 항목 (-)
+        cur.items.push({ text: trimmed.replace(/^[-•]\s*/, ''), subs: [] });
+      }
+    });
+    return entries;
+  }
+
+  function applyPatchNotes(entries) {
+    if (!entries.length) return;
+    currentVersion = entries[0].version;
+    titleEl.textContent = `📋 유천 슈터 패치노트 (현재 v${currentVersion})`;
+
+    try {
+      if (localStorage.getItem(STORAGE_KEY) !== currentVersion) {
+        badge.classList.add('is-new');
+      }
+    } catch (e) {}
+
+    listEl.innerHTML = entries.map((p) => `
+      <div class="patch-entry">
+        <div class="patch-ver-row">
+          <span class="patch-ver">v${p.version}</span>
+          <span class="patch-date">${p.date}</span>
+        </div>
+        <div class="patch-title">${p.title}</div>
+        <ul>
+          ${p.items.map((item) => `
+            <li>
+              ${item.text}
+              ${item.subs.length
+                ? `<ul class="patch-sub-list">${item.subs.map((s) => `<li>${s}</li>`).join('')}</ul>`
+                : ''}
+            </li>
+          `).join('')}
+        </ul>
       </div>
-      <div class="patch-title">${p.title}</div>
-      <ul>${p.items.map((item) => `<li>${item}</li>`).join('')}</ul>
-    </div>
-  `).join('');
+    `).join('');
 
+    prevCompact = null;
+    syncBadgeMode();
+  }
+
+  fetch('./patchnotes.txt?t=' + Date.now())
+    .then(res => {
+      if (!res.ok) throw new Error('patchnotes.txt load failed');
+      return res.text();
+    })
+    .then(text => applyPatchNotes(parsePatchNotes(text)))
+    .catch(() => {
+      applyPatchNotes([{
+        version: currentVersion,
+        date: '',
+        title: '패치노트를 불러오지 못했습니다.',
+        items: [{ text: 'GitHub Pages 반영 중이거나 로컬 파일(file://) 환경일 수 있습니다.', subs: [] }]
+      }]);
+    });
+
+  function isInGame() {
+    if (typeof window.state === 'string') {
+      return window.state === 'play' || window.state === 'shop' || window.state === 'playing';
+    }
+    const shopEls = document.querySelectorAll('#shop-screen, #shop-overlay, #shop-stats-summary');
+    for (const el of shopEls) {
+      const cs = window.getComputedStyle(el);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetWidth > 0 && el.offsetHeight > 0) {
+        return true;
+      }
+    }
+    const hud = document.getElementById('hud') || document.getElementById('top-hud');
+    if (hud) {
+      const cs = window.getComputedStyle(hud);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && hud.offsetWidth > 0 && hud.offsetHeight > 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  let prevCompact = null;
+  function syncBadgeMode() {
+    const compact = isInGame();
+    if (compact !== prevCompact) {
+      prevCompact = compact;
+      badge.classList.toggle('compact', compact);
+      badge.textContent = compact ? `v${currentVersion}` : `v${currentVersion} 패치노트`;
+    }
+  }
+  setInterval(syncBadgeMode, 200);
+  syncBadgeMode();
+
+  function openPatch() {
+    if (badge.classList.contains('compact')) return;
+    modal.classList.add('open');
+    badge.classList.remove('is-new');
+    try { localStorage.setItem(STORAGE_KEY, currentVersion); } catch (e) {}
+  }
+  function closePatch() {
+    modal.classList.remove('open');
+  }
+
+  badge.addEventListener('click', openPatch);
+  closeBtn.addEventListener('click', closePatch);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closePatch();
+  });
+})();
+</script>
 // 전투 중이거나 상점 화면일 때만 compact(작은 버전 숫자)로 전환
   function isInGame() {
     if (typeof window.state === 'string') {
