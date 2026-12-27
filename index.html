@@ -343,5 +343,220 @@
 <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <meta name="theme-color" content="#07050c" />s
+<!-- 모바일 가상 패드 (터치 기기 전용) -->
+<style>
+  #mobile-pad {
+    display: none;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 900;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  @media (pointer: coarse), (max-width: 900px) {
+    #mobile-pad.active { display: block; }
+  }
+  #joy-zone {
+    position: fixed;
+    left: 20px;
+    bottom: 24px;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.38);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    pointer-events: auto;
+    touch-action: none;
+  }
+  #joy-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 54px;
+    height: 54px;
+    margin-left: -27px;
+    margin-top: -27px;
+    border-radius: 50%;
+    background: rgba(250, 204, 21, 0.75);
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+  #skill-pad {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, 62px);
+    gap: 12px;
+    pointer-events: none;
+  }
+  .mpad-btn {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    touch-action: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    background: rgba(30, 41, 59, 0.72);
+  }
+  .mpad-btn:active, .mpad-btn.pressed {
+    transform: scale(0.92);
+    filter: brightness(1.25);
+  }
+  #mpad-s1 {
+    grid-column: 1 / 3;
+    justify-self: end;
+    width: 74px;
+    height: 74px;
+    background: rgba(37, 99, 235, 0.78);
+    font-size: 14px;
+  }
+  #mpad-s2 { background: rgba(16, 185, 129, 0.78); }
+  #mpad-ult { background: rgba(234, 88, 12, 0.85); }
+  #mpad-toggle {
+    display: none;
+    position: fixed;
+    right: 12px;
+    top: 54px;
+    z-index: 950;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 23, 42, 0.65);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  @media (pointer: coarse), (max-width: 900px) {
+    #mpad-toggle { display: block; }
+  }
+</style>
+
+<button id="mpad-toggle" type="button">🎮 패드</button>
+<div id="mobile-pad" class="active">
+  <div id="joy-zone"><div id="joy-knob"></div></div>
+  <div id="skill-pad">
+    <button id="mpad-s1" class="mpad-btn" type="button">1스킬<small>SPACE</small></button>
+    <button id="mpad-s2" class="mpad-btn" type="button">2스킬<small>E</small></button>
+    <button id="mpad-ult" class="mpad-btn" type="button">궁극기<small>Q</small></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const pad = document.getElementById('mobile-pad');
+  const toggleBtn = document.getElementById('mpad-toggle');
+  const joyZone = document.getElementById('joy-zone');
+  const joyKnob = document.getElementById('joy-knob');
+  if (!pad || !joyZone || !joyKnob) return;
+
+  toggleBtn.addEventListener('click', () => {
+    pad.classList.toggle('active');
+  });
+
+  const held = new Set();
+  function emitKey(type, key, code) {
+    window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true }));
+  }
+  function setKey(key, code, down) {
+    if (down && !held.has(code)) {
+      held.add(code);
+      emitKey('keydown', key, code);
+    } else if (!down && held.has(code)) {
+      held.delete(code);
+      emitKey('keyup', key, code);
+    }
+  }
+
+  let joyTouchId = null;
+  const maxDist = 42;
+  const deadZone = 12;
+
+  function updateStick(clientX, clientY) {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxDist) {
+      dx = (dx / dist) * maxDist;
+      dy = (dy / dist) * maxDist;
+    }
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+
+    setKey('w', 'KeyW', dy < -deadZone);
+    setKey('s', 'KeyS', dy > deadZone);
+    setKey('a', 'KeyA', dx < -deadZone);
+    setKey('d', 'KeyD', dx > deadZone);
+  }
+
+  function resetStick() {
+    joyTouchId = null;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+    setKey('w', 'KeyW', false);
+    setKey('s', 'KeyS', false);
+    setKey('a', 'KeyA', false);
+    setKey('d', 'KeyD', false);
+  }
+
+  joyZone.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (joyTouchId !== null) return;
+    const t = e.changedTouches[0];
+    joyTouchId = t.identifier;
+    updateStick(t.clientX, t.clientY);
+  }, { passive: false });
+
+  joyZone.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) {
+        updateStick(t.clientX, t.clientY);
+        break;
+      }
+    }
+  }, { passive: false });
+
+  joyZone.addEventListener('touchend', (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) { resetStick(); break; }
+    }
+  });
+  joyZone.addEventListener('touchcancel', resetStick);
+
+  function bindBtn(id, key, code) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      btn.classList.add('pressed');
+      setKey(key, code, true);
+    }, { passive: false });
+    const release = (e) => {
+      e.preventDefault();
+      btn.classList.remove('pressed');
+      setKey(key, code, false);
+    };
+    btn.addEventListener('touchend', release, { passive: false });
+    btn.addEventListener('touchcancel', release, { passive: false });
+  }
+
+  bindBtn('mpad-s1', ' ', 'Space');
+  bindBtn('mpad-s2', 'e', 'KeyE');
+  bindBtn('mpad-ult', 'q', 'KeyQ');
+})();
+</script>
 </body>
 </html>
