@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="100%" stop-color="#07050c" />
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="50%" stop-color="#fb923c" />
+      <stop offset="100%" stop-color="#f472b6" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(253,224,71,0.28)" />
+      <stop offset="100%" stop-color="rgba(253,224,71,0)" />
+    </radialGradient>
+  </defs>
+
+  
+  <rect width="512" height="512" rx="108" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="210" fill="url(#glow)" />
+  <circle cx="256" cy="256" r="206" fill="none" stroke="url(#ring)" stroke-width="14" opacity="0.9" />
+
+  
+  <g transform="translate(58, 62) scale(9)">
+    <path d="M9 15 Q9 6 22 6 Q35 6 35 15 Q36 29 30 37 Q22 41.5 14 37 Q8 29 9 15 Z" fill="#f7d5b6" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
+    <path d="M7.5 14 Q6.5 4.8 15 4 Q22 1.8 29 4 Q37.5 4.8 36.5 14 Q33.5 15.8 29.8 12.6 Q26 16 22 12.6 Q18 16 14.2 12.6 Q10.5 15.8 7.5 14 Z" fill="#52525b" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round" />
+    <path d="M12.5 7.5 Q18 5.2 24 6.2" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" opacity="0.65" />
+    <ellipse cx="15.2" cy="19.5" rx="5.1" ry="4.5" fill="rgba(255,255,255,0.9)" stroke="#0f172a" stroke-width="1.9" />
+    <ellipse cx="28.8" cy="19.5" rx="5.1" ry="4.5" fill="rgba(255,255,255,0.9)" stroke="#0f172a" stroke-width="1.9" />
+    <line x1="20.3" y1="19.4" x2="23.7" y2="19.4" stroke="#0f172a" stroke-width="1.9" />
+    <path d="M21.8 19.6 L19.6 24.1 Q16.6 25.9 18.9 27.3 Q21.5 28.4 22.8 27.4 Q24.8 28.3 26.8 26.8 Q28 25.2 25 23.8 L23.5 21.5" fill="none" stroke="#7c2d12" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M11 32 Q16.2 27.2 22 30.2 Q27.8 27.2 33 32 Q29.4 38.8 22 38.4 Q14.6 38.8 11 32 Z" fill="#f8a5a5" stroke="#6b1f1f" stroke-width="1.75" stroke-linejoin="round" />
+    <path d="M11.6 32.1 Q22 31.2 32.4 32.1" fill="none" stroke="#6b1f1f" stroke-width="1.5" />
+  </g>
+</svg>
