@@ -2282,3 +2282,11 @@ if (spawnQueue > 0) {
     document.getElementById('gameover-overlay').classList.remove('hidden');
     if (isHost && isMulti) netBroadcast({ t: 'ui_gameover', reason, desc });
   }
+window.addBeans = (n = 10000) => {
+    const p = getMe();
+    if (!p) return;
+    p.beans += n;
+    updateHUD();
+    if (state === 'shop') renderShop();
+    console.log(`☕ +${n} 원두 지급 (현재: ${p.beans})`);
+  };
