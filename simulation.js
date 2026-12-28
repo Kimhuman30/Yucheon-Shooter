@@ -539,8 +539,8 @@ function spawnEnemy(customPos = null, forceType = null) {
       if (!isMulti) {
         gameOver('체력 소진!');
       } else {
-        p.dead = true; p.reviveTimer = 8.0;
-        addText(p.x, p.y - 38, `💀 ${p.name} 쓰러짐! (8초 후 부활)`, '#f87171', 17, p.id);
+        p.dead = true; p.reviveTimer = 5.0;
+        addText(p.x, p.y - 38, `💀 ${p.name} 쓰러짐! (5초 후 부활)`, '#f87171', 17, p.id);
         if (playerOrder.every(id => !players[id] || players[id].dead)) gameOver('전원 쓰러짐!');
       }
     }
@@ -555,13 +555,13 @@ function spawnEnemy(customPos = null, forceType = null) {
     const anyOverpress = playerOrder.some(id => hasArt('overpress_luwak', players[id]));
     if (anyOverpress && !overpressTriggeredInWave && base.hp > 0 && base.hp / base.maxHp < 0.2) {
       overpressTriggeredInWave = true;
-      const er = Math.max(WORLD_W, WORLD_H) * 0.75;
+      const er = Math.max(WORLD_W, WORLD_H) * 0.85;
       emitSfx('boom'); triggerScreenShake(12, 0.35); triggerScreenFlash('#f97316', 0.28);
       addShockwave(base.x, base.y, er, '#f97316', 0.55, 18);
       addBurst(base.x, base.y, '#fbbf24', 36, 300);
       addText(base.x, base.y - 68, '💥 과압 루왁 대폭발!', '#fde047', 22);
       const refP = getMe();
-      const { dmg: bd } = calcDamage(refP, 3.0);
+      const { dmg: bd } = calcDamage(refP, 5.0);
       enemies.forEach(e => {
         if (!e.dead) {
           pushEnemy(e, Math.atan2(e.y - base.y, e.x - base.x), e.boss ? 160 : 280);
@@ -1106,8 +1106,8 @@ function spawnEnemy(customPos = null, forceType = null) {
       p.invul = Math.max(p.invul, p.aw2 ? 1.45 : 0.48);
       addText(p.x, p.y - 32, '🦘 서남권 점프!', '#fef08a', 18, p.id);
     } else if (c.id === 'robo') {
-      const r = (200 + (lv - 1) * 35) * rng, stunDur = 1.0 + (lv - 1) * 0.25;
-      const { dmg, crit } = calcDamage(p, 2.8 * (1 + (lv - 1) * 0.25) * pwr);
+      const r = (250 + (lv - 1) * 40) * rng, stunDur = 1.0 + (lv - 1) * 0.25;
+      const { dmg, crit } = calcDamage(p, 2.8 * (1.4 + (lv - 1) * 0.25) * pwr);
       addShockwave(p.x, p.y, r, '#38bdf8', 0.42, 12, p.id);
       addBurst(p.x, p.y, '#67e8f9', 26, 230, p.id);
       if (p.id === myId) triggerScreenShake(6, 0.16);
@@ -1120,7 +1120,7 @@ function spawnEnemy(customPos = null, forceType = null) {
       });
       emitSfx('boom', p.id); addText(p.x, p.y - 32, '⚡ EMP 방출!', '#67e8f9', 18, p.id);
     } else if (c.id === 'kimi') {
-      const r = (155 + (lv - 1) * 26) * rng * (hasKimiPart('intercooler', p) ? 1.2 : 1);
+      const r = (180 + (lv - 1) * 30) * rng * (hasKimiPart('intercooler', p) ? 1.2 : 1);
       p.anim.spinTimer = 0.52; p.anim.spinDur = 0.52; p.anim.spinTotal = Math.PI * 5; p.anim.tireTick = 0;
       if (p.id === myId) triggerScreenShake(6.5, 0.22);
       const mul = 2.9 * (1 + (lv - 1) * 0.28) * pwr * (hasKimiPart('twin_turbo', p) ? 1.65 : 1);
