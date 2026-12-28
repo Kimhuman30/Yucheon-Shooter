@@ -1277,7 +1277,7 @@ function spawnEnemy(customPos = null, forceType = null) {
       addText(p.x, p.y - 40, '🎄 조명나무 대폭발!', '#fde047', 22, p.id); emitSfx('buy', p.id);
     } else if (c.id === 'robo') {
       const startAng = getAimAngle(p);
-      p.orbitalLaser = { ang: startAng, rotated: 0, rotSpeed: 5.0, count: p.transcended ? 4 : (p.awUlt ? 2 : 1), w: (30 + (lv - 1) * 6) * Math.min(1.6, 0.8 + rng * 0.2), tick: 0, dmgMul: 6 * (1 + (lv - 1) * 0.45) * pwr };
+      p.orbitalLaser = { ang: startAng, rotated: 0, rotSpeed: 5.0, count: p.transcended ? 4 : (p.awUlt ? 2 : 1), w: (30 + (lv - 1) * 6) * Math.min(1.6, 0.8 + rng * 0.2), tick: 0, dmgMul: 6 * (1.2 + (lv - 1) * 0.45) * pwr };
       if (p.id === myId) { triggerScreenFlash('#38bdf8', 0.16); triggerScreenShake(6, 0.22); }
       addText(p.x, p.y - 38, '🌐 오비탈 기가 레이저!', '#38bdf8', 22, p.id); emitSfx('boom', p.id);
     } else if (c.id === 'kimi') {
@@ -1736,22 +1736,50 @@ if (p.char.id === 'kimi') {
       p.cocktailFountainTimer -= dt; p.cocktailFountainTick -= dt; healPlayer(p, p.maxHp * 0.045 * dt, false);
       if (p.cocktailFountainTick <= 0) { p.cocktailFountainTick = p.transcended ? 0.2 : 0.36; spawnCocktailBullet(p, p.x, p.y, Math.random() * Math.PI * 2, rand(260, 420), calcDamage(p, 1.5 * getSkillPowerMult(p)).dmg, 88 * getSkillRangeMult(p), 0.5, !!p.transcended); }
     }
-    if (p.orbitalLaser) {
+if (p.orbitalLaser) {
       const ol = p.orbitalLaser;
       const dAng = Math.min(ol.rotSpeed * dt, Math.PI * 2 - ol.rotated);
-      ol.ang += dAng; ol.rotated += dAng; ol.tick -= dt;
+      if (ol.tickAng === undefined) ol.tickAng = ol.ang; // 틱 시작 각도 기록
+      ol.ang += dAng;
+      ol.rotated += dAng;
+      ol.tick -= dt;
       const done = ol.rotated >= Math.PI * 2 - 1e-6;
       if (ol.tick <= 0 || done) {
         ol.tick = 0.08;
+        const startAng = ol.tickAng;
+        const sweep = Math.max(0.0001, ol.ang - startAng);
+        ol.tickAng = ol.ang;
         const len = Math.hypot(WORLD_W, WORLD_H) + 200;
+        const halfW = ol.w * 0.78;
         for (let k = 0; k < ol.count; k++) {
-          const ang = ol.ang + (Math.PI * 2 * k) / ol.count;
-          const x2 = p.x + Math.cos(ang) * len, y2 = p.y + Math.sin(ang) * len;
-          enemies.forEach(e => { if (!e.dead && distToSeg(e.x, e.y, p.x, p.y, x2, y2) < ol.w * 0.72 + e.r) { e.orbitalHits++; const { dmg, crit } = calcDamage(p, ol.dmgMul * (p.transcended ? (1 + Math.min(2.0, e.orbitalHits * 0.2)) : 1)); damageEnemy(e, dmg, crit, { fromSkill: true, color: crit ? '#fde047' : '#7dd3fc', ownerId: p.id }); } });
+          const base = (Math.PI * 2 * k) / ol.count;
+          const a1 = startAng + base;
+          const a2 = ol.ang + base;
+          const x1 = p.x + Math.cos(a1) * len, y1 = p.y + Math.sin(a1) * len;
+          const x2 = p.x + Math.cos(a2) * len, y2 = p.y + Math.sin(a2) * len;
+          enemies.forEach(e => {
+            if (e.dead) return;
+            const dToCenter = Math.hypot(e.x - p.x, e.y - p.y);
+            const hitLine = distToSeg(e.x, e.y, p.x, p.y, x1, y1) < halfW + e.r || distToSeg(e.x, e.y, p.x, p.y, x2, y2) < halfW + e.r;
+            let hitSweep = false;
+            if (!hitLine && dToCenter <= len + e.r) {
+              const eAng = Math.atan2(e.y - p.y, e.x - p.x);
+              let diff = (eAng - a1) % (Math.PI * 2);
+              if (diff < 0) diff += Math.PI * 2;
+              const padAng = Math.atan2(halfW + e.r, Math.max(1, dToCenter));
+              hitSweep = diff <= sweep + padAng || diff >= Math.PI * 2 - padAng;
+            }
+            if (hitLine || hitSweep) {
+              e.orbitalHits++;
+              const { dmg, crit } = calcDamage(p, ol.dmgMul * (p.transcended ? (1 + Math.min(2.0, e.orbitalHits * 0.2)) : 1));
+              damageEnemy(e, dmg, crit, { fromSkill: true, color: crit ? '#fde047' : '#7dd3fc', ownerId: p.id });
+            }
+          });
         }
       }
       if (done) p.orbitalLaser = null;
     }
+    
     if (p.overdriveTimer > 0) {
       p.overdriveTimer -= dt; p.overdriveTick -= dt; p.overdriveTrailTick -= dt;
       if (p.overdriveTrailTick <= 0 && p.awUlt) { p.overdriveTrailTick = 0.12; flames.push({ ownerId: p.id, x: p.x, y: p.y, r: 34 * getSkillRangeMult(p), dmg: Math.round(getEffectiveDamageBase(p) * 0.65), life: 3.0, maxLife: 3.0, tick: 0 }); }
