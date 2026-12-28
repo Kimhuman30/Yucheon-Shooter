@@ -237,7 +237,7 @@
       blind: wave >= 7,
       deathBlast: wave >= 8
     };
-const teamScale = isMulti ? (1 + (playerOrder.length - 1) * 0.65) : 1;
+const teamScale = isMulti ? (1 + (playerOrder.length - 1) * 0.55) : 1;
     const baseCount = wave <= 5 ? (5 + wave * 3) : (12 + wave * 6);
     spawnQueue = Math.round(baseCount * (selectedDiff.spawnMul || 1) * (doubleWave ? 1.75 : 1) * teamScale);
     spawnTimer = wave <= 5 ? 0.35 : 0.25;
@@ -283,7 +283,7 @@ function spawnEnemy(customPos = null, forceType = null) {
     const earlySpdScale = wave <= 5 ? (0.82 + wave * 0.03) : 1.0;
     const waveScale = Math.pow(1.07, Math.max(0, wave - 1));
     const extraPlayers = isMulti ? Math.max(0, playerOrder.length - 1) : 0;
-    const teamHpMul = 1 + extraPlayers * 0.70;
+    const teamHpMul = 1 + extraPlayers * 0.50;
     const teamDmgMul = 1 + extraPlayers * 0.15;
     const teamSpdMul = 1 + extraPlayers * 0.05;
     const hp = Math.round((30 + wave * 22) * waveScale * hpMul * selectedDiff.hpMul * earlyHpScale * teamHpMul);
@@ -315,7 +315,7 @@ function spawnEnemy(customPos = null, forceType = null) {
     const idx = wave % 10 === 0 ? 0 : ((Math.floor(wave / 3) - 1) % BOSS_TYPES.length);
     const bt = BOSS_TYPES[clamp(idx, 0, BOSS_TYPES.length - 1)];
     const earlyBossScale = wave <= 3 ? 0.8 : 1.0;
-    const teamHpMul = isMulti ? (1 + (playerOrder.length - 1) * 0.45) : 1.0;
+    const teamHpMul = isMulti ? (1 + (playerOrder.length - 1) * 0.40) : 1.0;
     const hp = Math.round((700 + wave * 340) * bt.hpMul * selectedDiff.hpMul * earlyBossScale * teamHpMul);
     enemies.push({
       id: enemyIdSeq++, x: WORLD_W / 2, y: -50, entered: false, r: 42, hp, maxHp: hp,
